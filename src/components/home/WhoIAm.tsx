@@ -1,194 +1,183 @@
 "use client";
 
-import { useLayoutEffect, useRef } from "react";
+import { Fragment, useLayoutEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import MagneticLink from "@/components/ui/MagneticLink";
-import { HoverLink, HoverPreviewCard, useHoverPreview, type HoverPreviewItem } from "@/components/ui/hover-preview";
+import MagneticButton from "@/components/ui/MagneticButton";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const STACK_PREVIEWS: Record<"react" | "nextjs" | "ai", HoverPreviewItem> = {
-  react: {
-    image: "https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=600&auto=format&fit=crop",
-    title: "React",
-    subtitle: "Component-driven client runtimes",
-  },
-  nextjs: {
-    image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?q=80&w=600&auto=format&fit=crop",
-    title: "Next.js",
-    subtitle: "App Router, server actions, edge rendering",
-  },
-  ai: {
-    image: "https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=600&auto=format&fit=crop",
-    title: "AI Systems",
-    subtitle: "Voice agents, LLM streaming, automation",
-  },
-};
+/** The statement, as words; `mark` ones get the coral underline. Facts from the CV. */
+const STATEMENT: { text: string; mark?: boolean }[] = [
+  { text: "I'm" },
+  { text: "a" },
+  { text: "full" },
+  { text: "stack" },
+  { text: "developer" },
+  { text: "building" },
+  { text: "fast," },
+  { text: "reliable" },
+  { text: "web" },
+  { text: "apps" },
+  { text: "in" },
+  { text: "React,", mark: true },
+  { text: "Next.js", mark: true },
+  { text: "and" },
+  { text: "TypeScript,", mark: true },
+  { text: "from" },
+  { text: "the" },
+  { text: "component" },
+  { text: "library" },
+  { text: "down" },
+  { text: "to" },
+  { text: "the" },
+  { text: "API." },
+];
+const STATEMENT_TEXT = STATEMENT.map((word) => word.text).join(" ");
 
-const STACK_ITEMS = Object.values(STACK_PREVIEWS);
+const FACTS = [
+  { value: 5, suffix: "+", label: "years of production React and TypeScript" },
+  { value: 4, suffix: "", label: "years building with Next.js" },
+];
 
-/** Splits plain text into individually fade-able word spans, each its own
- * `.fade-word` scroll-reveal target. A trailing space lives inside the span (not
- * between spans) so the words still wrap normally as text, not as isolated boxes. */
-function FadeWords({ text }: { text: string }) {
-  return (
-    <>
-      {text.split(" ").map((word, i) => (
-        <span key={i} className="fade-word">
-          {word}{" "}
-        </span>
-      ))}
-    </>
-  );
-}
-
-/** A fade-reveal word that's also one of the hoverable tech-preview links — coral and
- * semibold at rest so it reads as interactive content inside the paragraph, not just
- * on hover. Coral over teal: teal is close enough to the lavender panel's own
- * lightness/saturation to read as barely-there, where coral is a hard contrast swing. */
-function FadeHoverLink({
-  children,
-  ...props
-}: Omit<Parameters<typeof HoverLink>[0], "className">) {
-  return (
-    <HoverLink {...props} className="fade-word text-[#A7FFF0] font-semibold">
-      {children}
-    </HoverLink>
-  );
-}
-
+/**
+ * Home "who I am" intro, laid out like dennissnellenberg.com's: a large statement on the
+ * left, supporting copy and a round magnetic "About me" button on the right.
+ *
+ * On scroll into view each word rises out of its own mask, coral underlines then draw
+ * under the core stack, the right column fades up and the figures count up. The words
+ * are aria-hidden; screen readers get the whole sentence once, as plain text. All of it
+ * is server-rendered and visible without JavaScript or with reduced motion.
+ */
 export default function WhoIAm() {
-  const { activeItem, position, isVisible, cardRef: previewCardRef, onHoverStart, onHoverMove, onHoverEnd } =
-    useHoverPreview(STACK_ITEMS);
-  const perspectiveRef = useRef<HTMLDivElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
-  const headingRef = useRef<HTMLHeadingElement>(null);
+  const rootRef = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
-    const perspective = perspectiveRef.current;
-    const panel = panelRef.current;
-    const heading = headingRef.current;
-    if (!perspective || !panel || !heading) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const root = rootRef.current;
+    if (!root) return;
 
-    const ctx = gsap.context(() => {
-      // Scroll-tilt reveal: the panel starts rotated back in 3D space and slightly
-      // oversized, settling flat and to its normal scale as it scrolls into view —
-      // ported from Aceternity's ContainerScroll, swapping framer-motion's
-      // useScroll/useTransform for a scrubbed ScrollTrigger on the same two
-      // properties. gsap.matchMedia mirrors that component's own mobile/desktop
-      // scale split (it used window.innerWidth<=768 + a resize listener; matchMedia
-      // is GSAP's built-in equivalent and re-evaluates automatically).
-      const mm = gsap.matchMedia();
-      mm.add(
-        { isMobile: "(max-width: 768px)", isDesktop: "(min-width: 769px)" },
-        (context) => {
-          const { isMobile } = context.conditions as { isMobile: boolean };
-          gsap.fromTo(
-            panel,
-            { rotateX: 20, scale: isMobile ? 0.92 : 1.05 },
-            {
-              rotateX: 0,
-              scale: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: perspective,
-                start: "top 85%",
-                end: "top 35%",
-                scrub: true,
-              },
+    const mm = gsap.matchMedia(root);
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const tl = gsap.timeline({
+        scrollTrigger: { trigger: root, start: "top 72%", once: true },
+      });
+
+      tl.from("[data-word]", {
+        yPercent: 115,
+        rotation: 3,
+        duration: 1.1,
+        ease: "expo.out",
+        stagger: 0.028,
+      })
+        .from(
+          "[data-underline]",
+          { scaleX: 0, duration: 0.8, ease: "power3.out", stagger: 0.12 },
+          0.55,
+        )
+        .from(
+          "[data-rise]",
+          { y: 28, autoAlpha: 0, duration: 0.9, ease: "power3.out", stagger: 0.1 },
+          0.25,
+        )
+        .from(
+          "[data-badge]",
+          { scale: 0.6, autoAlpha: 0, duration: 0.9, ease: "back.out(1.6)" },
+          0.6,
+        );
+
+      // Count the figures up from zero, in step with the right column rising.
+      gsap.utils.toArray<HTMLElement>("[data-count]", root).forEach((el) => {
+        const target = Number(el.dataset.count);
+        const counter = { value: 0 };
+        el.textContent = "0";
+        tl.to(
+          counter,
+          {
+            value: target,
+            duration: 1.2,
+            ease: "power2.out",
+            onUpdate: () => {
+              el.textContent = String(Math.round(counter.value));
             },
-          );
-        },
-      );
-
-      // Word-by-word text reveal: each word owns an equal slice of the scroll
-      // range, so progress through the paragraph tracks progress through the
-      // scroll — ported from the magic-text reference's per-word
-      // useTransform(progress, [i/n, (i+1)/n], [0,1]) mapping, built here as a
-      // GSAP timeline (words placed back-to-back at integer positions) scrubbed by
-      // one ScrollTrigger, which normalizes scroll progress against the timeline's
-      // total length the same way.
-      const words = gsap.utils.toArray<HTMLElement>(".fade-word", heading);
-      gsap.set(words, { opacity: 0.2 });
-      const wordTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: heading,
-          start: "top 90%",
-          end: "top 25%",
-          scrub: true,
-        },
+          },
+          0.45,
+        );
       });
-      words.forEach((word, i) => {
-        wordTl.to(word, { opacity: 1, ease: "none", duration: 1 }, i);
-      });
-    }, perspective);
+    });
 
-    return () => ctx.revert();
+    return () => mm.revert();
   }, []);
 
   return (
     <section
-      className="max-w-[1720px] mx-auto px-4 sm:px-6 md:px-12 lg:px-16 mb-24 md:mb-32"
+      ref={rootRef}
       id="who-i-am"
+      aria-labelledby="who-i-am-title"
+      className="max-w-[1720px] mx-auto px-6 md:px-12 lg:px-16 py-24 md:py-32 lg:py-40"
     >
-      <div ref={perspectiveRef} className="relative" style={{ perspective: "1200px" }}>
-        <div
-          ref={panelRef}
-          className="w-full bg-lavender rounded-[2rem] md:rounded-home-4xl lg:rounded-home-5xl p-8 sm:p-12 md:p-16 lg:p-20 shadow-xl text-white will-change-transform transform-gpu"
-          style={{ transformOrigin: "top center" }}
-        >
-          <div className="max-w-6xl">
-            <h2
-              ref={headingRef}
-              className="font-syne text-[32px] sm:text-[46px] md:text-[62px] lg:text-[76px] leading-[1.08] tracking-[-0.01em] font-normal"
-            >
-              <FadeWords text="I am a full stack developer. 5+ years building web apps in" />{" "}
-              <FadeHoverLink
-                item={STACK_PREVIEWS.react}
-                onHoverStart={onHoverStart}
-                onHoverMove={onHoverMove}
-                onHoverEnd={onHoverEnd}
-              >
-                React
-              </FadeHoverLink>
-              <span className="fade-word">, </span>
-              <FadeHoverLink
-                item={STACK_PREVIEWS.nextjs}
-                onHoverStart={onHoverStart}
-                onHoverMove={onHoverMove}
-                onHoverEnd={onHoverEnd}
-              >
-                Next.js
-              </FadeHoverLink>
-              <FadeWords text="and TypeScript. Since 2025 I've worked on both frontend and backend, connecting apps with CRMs and" />{" "}
-              <FadeHoverLink
-                item={STACK_PREVIEWS.ai}
-                onHoverStart={onHoverStart}
-                onHoverMove={onHoverMove}
-                onHoverEnd={onHoverEnd}
-              >
-                AI tools
-              </FadeHoverLink>{" "}
-              <FadeWords text="like WhatsApp chatbots, ElevenLabs voice agents and n8n." />
-            </h2>
-            <div className="mt-12 md:mt-16">
-              <MagneticLink
-                strength={18}
-                className="font-mono text-sm md:text-base font-bold uppercase tracking-[0.2em] text-white hover:text-navy transition-colors inline-block"
-                href="/about"
-              >
-                (WHO I AM)
-              </MagneticLink>
-            </div>
+      <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
+        <div className="lg:col-span-8">
+          <div className="mb-8 flex items-center gap-who-space-sm">
+            <span className="h-px w-6 bg-coral" />
+            <span className="font-who-label-eyebrow text-who-label-eyebrow font-bold uppercase tracking-[0.25em] text-navy">
+              01 / WHO I AM
+            </span>
+          </div>
+          <h2
+            id="who-i-am-title"
+            className="font-syne text-[2rem] leading-[1.12] tracking-[-0.02em] text-navy sm:text-[2.75rem] lg:text-[3.4rem] xl:text-[4rem]"
+          >
+            <span className="sr-only">{STATEMENT_TEXT}</span>
+            <span aria-hidden>
+              {STATEMENT.map((word, i) => (
+                <Fragment key={i}>
+                  {/* Each word in its own mask; the padding keeps descenders inside it. */}
+                  <span className="-mb-[0.12em] inline-block overflow-hidden pb-[0.12em] align-bottom">
+                    <span data-word className="relative inline-block">
+                      {word.text}
+                      {word.mark && (
+                        <span
+                          data-underline
+                          className="absolute bottom-[0.02em] left-0 h-[0.07em] w-full origin-left bg-coral"
+                        />
+                      )}
+                    </span>
+                  </span>{" "}
+                </Fragment>
+              ))}
+            </span>
+          </h2>
+        </div>
+
+        <div className="flex flex-col gap-10 lg:col-span-4 lg:pt-20">
+          <p data-rise className="text-lg leading-relaxed text-navy/80">
+            Since 2025 I&apos;ve worked across frontend and backend: REST and GraphQL
+            APIs, CRMs, and AI integrations like WhatsApp chatbots, ElevenLabs voice
+            agents and n8n.
+          </p>
+
+          <dl className="grid grid-cols-2 gap-6 border-t border-navy/15 pt-6">
+            {FACTS.map((fact) => (
+              <div key={fact.label} data-rise className="flex flex-col gap-1">
+                <dt className="text-sm leading-snug text-navy/80">{fact.label}</dt>
+                {/* order-first: the figure shows above its label, while the markup keeps dt before dd. */}
+                <dd className="order-first font-condensed text-6xl leading-none text-navy">
+                  <span data-count={fact.value}>{fact.value}</span>
+                  {fact.suffix}
+                </dd>
+              </div>
+            ))}
+          </dl>
+
+          <div data-badge className="self-start">
+            <MagneticButton variant="round" tone="dark" href="/about">
+              About me
+            </MagneticButton>
           </div>
         </div>
       </div>
-
-      <HoverPreviewCard item={activeItem} position={position} isVisible={isVisible} cardRef={previewCardRef} />
     </section>
   );
 }

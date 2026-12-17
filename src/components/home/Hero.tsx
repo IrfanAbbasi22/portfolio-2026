@@ -1,4 +1,5 @@
 import MagneticButton from "@/components/ui/MagneticButton";
+import { site } from "@/lib/site";
 
 export default function Hero() {
   return (
@@ -47,7 +48,7 @@ export default function Hero() {
           tone="light"
           strength={30}
           strengthText={15}
-          href="/mohd-irfan.pdf"
+          href={site.cvPath}
           download
           sizeClassName="rounded-full py-2.5 px-6"
         >

@@ -3,6 +3,7 @@
 import type { AnchorHTMLAttributes } from "react";
 import Link from "next/link";
 import { useMagnetic } from "@/hooks/useMagnetic";
+import { isPageRoute } from "@/lib/site";
 
 type MagneticLinkProps = Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "href" | "className"> & {
   href: string;
@@ -52,7 +53,7 @@ export default function MagneticLink({
     </span>
   );
 
-  if (href.startsWith("/")) {
+  if (isPageRoute(href, props.download)) {
     return (
       <Link ref={ref} href={href} className={className} data-magnetic {...props}>
         {inner}

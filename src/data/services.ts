@@ -4,6 +4,8 @@ export type Service = {
   tagline: string;
   description: string;
   ctaLabel: string;
+  /** Where the proof is: a case study or the experience section on the home page. */
+  href: string;
 };
 
 export const services: Service[] = [
@@ -13,7 +15,8 @@ export const services: Service[] = [
     tagline: "React and Next.js frontends backed by Node.js or Laravel.",
     description:
       "End-to-end web apps: React and Next.js on the frontend, Node.js or Laravel on the backend, wired together with clean, well-structured code.",
-    ctaLabel: "EXPLORE WEB DEVELOPMENT →",
+    ctaLabel: "SEE THE DELHI IVF REBUILD →",
+    href: "#case-delhi-ivf",
   },
   {
     number: "02.",
@@ -21,7 +24,8 @@ export const services: Service[] = [
     tagline: "REST and GraphQL APIs, CRM sync, Shopify and WordPress.",
     description:
       "Connecting apps to third-party APIs and CRMs, with REST and GraphQL integrations, Shopify and WordPress platforms, and CRM sync with tools like LeadSquared.",
-    ctaLabel: "EXPLORE INTEGRATIONS →",
+    ctaLabel: "SEE INTEGRATION WORK →",
+    href: "#experience",
   },
   {
     number: "03.",
@@ -29,6 +33,7 @@ export const services: Service[] = [
     tagline: "WhatsApp chatbots, voice agents, and n8n workflows.",
     description:
       "WhatsApp chatbot flows, ElevenLabs voice agents, and n8n automation that qualifies and routes leads without manual work.",
-    ctaLabel: "EXPLORE AI AUTOMATION →",
+    ctaLabel: "SEE THE FUNDASSIST.AI FLOW →",
+    href: "#case-fundassist",
   },
 ];

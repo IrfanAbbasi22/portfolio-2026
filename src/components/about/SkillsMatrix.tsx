@@ -1,4 +1,4 @@
-import { skillCategories } from "@/data/about-skills";
+import { skillGroups } from "@/data/skills";
 import SkillCard from "./SkillCard";
 
 export default function SkillsMatrix() {
@@ -16,14 +16,13 @@ export default function SkillsMatrix() {
             SKILLS &amp; TOOLS
           </h2>
         </div>
-        <p className="font-who-body-sm text-who-body-sm text-navy/60 max-w-md">
-          Built for easy maintenance, speed, and reliability — including
-          modern AI-powered workflows.
+        <p className="font-who-body-sm text-who-body-sm text-navy/80 max-w-md">
+          Grouped the way they are on my CV.
         </p>
       </div>
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-who-gutter">
-        {skillCategories.map((category) => (
-          <SkillCard key={category.title} category={category} />
+        {skillGroups.map((group) => (
+          <SkillCard key={group.id} group={group} />
         ))}
       </div>
     </section>

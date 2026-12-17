@@ -28,6 +28,9 @@ interface StackCardsProps {
   minScale?: number;
 }
 
+/** Space kept under a tall card that sticks by its bottom edge. */
+const BOTTOM_GAP = 24;
+
 /**
  * Sticky card-stack. Each StackCard pins via native `position: sticky` at an
  * increasing `top`, so later children stack above and peek out from behind earlier
@@ -35,6 +38,12 @@ interface StackCardsProps {
  * that earlier card scales down (GSAP + ScrollTrigger, scrubbed) — so every card but
  * the last keeps shrinking as it's overtaken, right up to the final card settling on
  * top at full size.
+ *
+ * A card taller than the viewport would pin by its top with its bottom (often its call
+ * to action) below the fold, then get covered before it was ever seen. So each card's
+ * `top` is min(its fan-out offset, viewport height − its own height): a tall card scrolls
+ * all the way into view and pins by its bottom edge instead. Heights are measured with a
+ * ResizeObserver into --stack-card-h.
  */
 export function StackCards({
   children,
@@ -45,6 +54,20 @@ export function StackCards({
 }: StackCardsProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const cards = Children.toArray(children).filter(isValidElement) as ReactElement<StackCardProps>[];
+
+  // Keep each card's measured height in --stack-card-h, for its sticky `top`.
+  useLayoutEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const cardEls = Array.from(container.querySelectorAll<HTMLElement>("[data-stack-card]"));
+    const measure = () => {
+      cardEls.forEach((card) => card.style.setProperty("--stack-card-h", `${card.offsetHeight}px`));
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    cardEls.forEach((card) => resize.observe(card));
+    return () => resize.disconnect();
+  }, [cards.length]);
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -61,26 +84,35 @@ export function StackCards({
         gsap.to(card, {
           scale: minScale,
           ease: "none",
-          transformOrigin: "top center",
+          // A card pinned by its bottom shrinks towards its bottom, so the part on
+          // screen stays put instead of sliding up out of view.
+          transformOrigin: () =>
+            card.offsetHeight > window.innerHeight - topOffset - BOTTOM_GAP
+              ? "center bottom"
+              : "top center",
           scrollTrigger: {
             trigger: nextCard,
             start: "top bottom",
             end: "top top",
             scrub: true,
+            invalidateOnRefresh: true,
           },
         });
       });
     }, container);
 
     return () => ctx.revert();
-  }, [minScale]);
+  }, [minScale, topOffset]);
 
   return (
     <div ref={containerRef} className={`relative w-full ${className}`}>
       {cards.map((card, i) =>
         cloneElement(card, {
           key: card.key ?? i,
-          style: { top: topOffset + i * offset, ...card.props.style },
+          style: {
+            top: `min(${topOffset + i * offset}px, calc(100svh - var(--stack-card-h, 0px) - ${BOTTOM_GAP}px))`,
+            ...card.props.style,
+          },
         })
       )}
     </div>

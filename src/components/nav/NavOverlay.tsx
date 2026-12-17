@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import MagneticLink from "@/components/ui/MagneticLink";
+import { site } from "@/lib/site";
 
 interface NavOverlayProps {
   isOpen: boolean;
-  onClose: () => void;
+  /** returnFocus: put focus back on the menu button (Escape, the scrim) rather than
+   *  leaving it to a navigation (a link was chosen). */
+  onClose: (returnFocus?: boolean) => void;
+  /** The button that opens and closes this drawer, kept in the focus loop while open. */
+  toggleId: string;
 }
 
 // Dennis's exact drawer easing (docs/dennis-snellenberg-spec.md §4.1) — a plain CSS
@@ -14,10 +19,10 @@ interface NavOverlayProps {
 const EASE_DRAWER = "cubic-bezier(0.7,0,0.2,1)";
 
 const NAV_ITEMS = [
-  { href: "/about", label: "WHO I AM", meta: "Background & Ethos" },
-  { href: "/#selected-works", label: "WHAT I DO", meta: "Works & Architecture", homeAnchor: true },
+  { href: "/#selected-works", label: "WORK", meta: "Case studies & projects", homeAnchor: true },
+  { href: "/about", label: "ABOUT", meta: "Experience & skills" },
   // Blog is hidden for now — see Header.tsx and Footer.tsx for the matching omissions.
-  { href: "/contact", label: "CONTACT", meta: "Start Partnership" },
+  { href: "/contact", label: "CONTACT", meta: "E-mail, phone & LinkedIn" },
 ];
 
 const SOCIAL_LINKS = [
@@ -25,27 +30,58 @@ const SOCIAL_LINKS = [
   { href: "https://www.linkedin.com/in/irfan-abbasii/", label: "LinkedIn" },
 ];
 
-export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
+export default function NavOverlay({ isOpen, onClose, toggleId }: NavOverlayProps) {
   const pathname = usePathname();
+  const drawerRef = useRef<HTMLDivElement>(null);
 
+  // While open the drawer behaves as a modal: focus moves into it, Tab cycles between its
+  // links and the menu button, and Escape closes it. Closed, it is inert: its links can
+  // neither be tabbed to nor read out.
   useEffect(() => {
     if (!isOpen) return;
+    const drawer = drawerRef.current;
+    const focusables = () => {
+      const toggle = document.getElementById(toggleId);
+      const links = drawer ? [...drawer.querySelectorAll<HTMLElement>("a[href], button")] : [];
+      return toggle ? [toggle, ...links] : links;
+    };
+    const frame = requestAnimationFrame(() => drawer?.querySelector<HTMLElement>("nav a")?.focus());
+
     function onKeyDown(e: KeyboardEvent) {
-      if (e.key === "Escape") onClose();
+      if (e.key === "Escape") {
+        onClose(true);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!items.includes(document.activeElement as HTMLElement)) {
+        e.preventDefault();
+        first.focus();
+      }
     }
     document.addEventListener("keydown", onKeyDown);
     document.body.style.overflow = "hidden";
     return () => {
+      cancelAnimationFrame(frame);
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [isOpen, onClose]);
+  }, [isOpen, onClose, toggleId]);
 
   return (
     <>
       {/* Scrim backdrop — matches Dennis's .fixed-nav-back gradient overlay */}
       <div
-        onClick={onClose}
+        onClick={() => onClose(true)}
         aria-hidden
         className="fixed inset-0 z-[99]"
         style={{
@@ -63,8 +99,13 @@ export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
           to render OUTSIDE this box, and clipping it here is exactly what silently ate
           the curve animation previously. Horizontal clipping for the sliding nav items
           instead lives on the inner content wrapper only. */}
-      <aside
-        aria-hidden={!isOpen}
+      <div
+        ref={drawerRef}
+        id="site-menu"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Site menu"
+        inert={!isOpen}
         className="fixed right-0 top-0 z-[100] h-screen w-full max-w-[36rem] bg-navy text-cream"
         style={{
           transform: isOpen ? "translateX(0)" : "translateX(calc(100% + 6vw))",
@@ -100,7 +141,7 @@ export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
         >
           {/* Nav row: label + divider + big link list — matches Dennis's .nav-row */}
           <div>
-            <h5 className="editorial-label text-cream/50 tracking-widest font-semibold mb-6">Navigation</h5>
+            <p className="editorial-label text-cream/75 tracking-widest font-semibold mb-6">Navigation</p>
             <div className="h-px w-full bg-cream/10" />
 
             <nav aria-label="Main Site Directory" className="pt-4">
@@ -119,15 +160,15 @@ export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
                     >
                       <MagneticLink
                         strength={16}
-                        className="nav-item-link block focus:outline-none"
+                        className="nav-item-link block rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-coral-light"
                         textClassName="flex w-full items-baseline justify-between gap-4"
                         href={item.href}
-                        onClick={onClose}
+                        onClick={() => onClose()}
                       >
                           <span className={`font-condensed text-4xl sm:text-5xl tracking-tight text-cream uppercase leading-none ${isActive ? "underline text-underling" : ""}`}>
                             {item.label}
                           </span>
-                        <span className="hidden sm:inline font-mono text-xs uppercase tracking-widest text-cream/40 group-hover:text-white transition-colors">
+                        <span className="hidden sm:inline font-mono text-xs uppercase tracking-widest text-cream/75 group-hover:text-white transition-colors">
                           {item.meta}
                         </span>
                       </MagneticLink>
@@ -142,13 +183,13 @@ export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
               .stripe divider is display:none on desktop, so omitted here too) */}
           <div className="space-y-6">
             <div>
-              <h5 className="editorial-label text-cream/50 tracking-widest font-semibold mb-4">Socials</h5>
+              <p className="editorial-label text-cream/75 tracking-widest font-semibold mb-4">Socials</p>
               <ul className="flex flex-wrap items-center gap-5 list-none p-0 m-0">
                 {SOCIAL_LINKS.map((social) => (
                   <li key={social.href}>
                     <MagneticLink
                       strength={18}
-                      className="inline-block text-xs font-bold uppercase tracking-widest text-cream/70 hover:text-coral transition-colors"
+                      className="inline-block text-xs font-bold uppercase tracking-widest text-cream/70 hover:text-coral-light transition-colors"
                       href={social.href}
                       rel="noopener noreferrer"
                       target="_blank"
@@ -166,10 +207,10 @@ export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
             <div className="pt-4 border-t border-cream/10 space-y-2 text-xs tracking-wider">
               <MagneticLink
                 strength={24}
-                href="/mohd-irfan.pdf"
+                href={site.cvPath}
                 download
-                onClick={onClose}
-                className="inline-block font-mono uppercase tracking-widest text-coral hover:text-white transition-colors"
+                onClick={() => onClose()}
+                className="inline-block font-mono uppercase tracking-widest text-coral-light hover:text-white transition-colors"
                 textClassName="inline-flex items-center gap-2"
               >
                 Download CV
@@ -182,15 +223,15 @@ export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
               <div className="flex flex-wrap items-center gap-3 font-mono text-cream/70">
                 <MagneticLink
                   strength={16}
-                  className="inline-block hover:text-coral transition-colors"
+                  className="inline-block hover:text-coral-light transition-colors"
                   href="mailto:irfanabbasiccx@gmail.com"
                 >
                   irfanabbasiccx@gmail.com
                 </MagneticLink>
-                <span className="text-cream/20">&bull;</span>
+                <span aria-hidden className="text-cream/20">&bull;</span>
                 <MagneticLink
                   strength={16}
-                  className="inline-block hover:text-coral transition-colors"
+                  className="inline-block hover:text-coral-light transition-colors"
                   href="tel:+919821558370"
                 >
                   +91 98215 58370
@@ -199,7 +240,7 @@ export default function NavOverlay({ isOpen, onClose }: NavOverlayProps) {
             </div>
           </div>
         </div>
-      </aside>
+      </div>
     </>
   );
 }

@@ -1,4 +1,6 @@
 import MagneticButton from "@/components/ui/MagneticButton";
+import { site } from "@/lib/site";
+import Icon from "@/components/ui/Icon";
 
 export default function CTABanner() {
   return (
@@ -11,16 +13,15 @@ export default function CTABanner() {
           <div className="max-w-2xl flex flex-col gap-who-space-sm">
             <div className="flex items-center gap-who-space-sm">
               <span className="w-6 h-[1px] bg-coral" />
-              <span className="font-who-label-eyebrow text-who-label-eyebrow uppercase tracking-[0.25em] text-teal">
-                ENGAGEMENT READY
+              <span className="font-who-label-eyebrow text-who-label-eyebrow uppercase tracking-[0.25em] text-teal-light">
+                GET IN TOUCH
               </span>
             </div>
             <h2 className="font-who-headline-lg text-who-headline-lg-mobile md:text-who-headline-lg text-cream uppercase tracking-tight">
-              LOOKING FOR A DEDICATED FULL STACK DEVELOPER?
+              WANT TO TALK ABOUT SOMETHING YOU&apos;RE BUILDING?
             </h2>
             <p className="font-who-body-md text-who-body-md text-cream/70 max-w-xl">
-              Open to full-time Full Stack roles in Delhi NCR — focused on
-              React, Next.js, Node.js/Laravel, and AI integrations.
+              React, Next.js, TypeScript, Node.js and AI integrations.
             </p>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-who-space-md">
@@ -32,10 +33,8 @@ export default function CTABanner() {
               textClassName="font-who-label-interactive text-who-label-interactive uppercase tracking-wider inline-flex items-center gap-who-space-sm group"
               href="/contact"
             >
-              <span>Initiate Dialogue</span>
-              <span className="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">
-                arrow_forward
-              </span>
+              <span>Contact</span>
+              <Icon name="arrow_forward" className="h-[18px] w-[18px] group-hover:translate-x-1 transition-transform" />
             </MagneticButton>
             <MagneticButton
               tone="accent"
@@ -43,10 +42,10 @@ export default function CTABanner() {
               strengthText={15}
               sizeClassName="rounded-full px-who-space-lg py-who-space-md"
               textClassName="font-who-label-interactive text-who-label-interactive uppercase tracking-wider inline-flex items-center gap-who-space-xs"
-              href="/mohd-irfan.pdf"
+              href={site.cvPath}
               download
             >
-              <span className="material-symbols-outlined text-[18px]">download</span>
+              <Icon name="download" className="h-[18px] w-[18px]" />
               <span>Download CV</span>
             </MagneticButton>
           </div>

@@ -1,5 +1,6 @@
-﻿import MagneticLink from "@/components/ui/MagneticLink";
+import MagneticLink from "@/components/ui/MagneticLink";
 import type { BlogPost } from "@/data/blogPosts";
+import Icon from "@/components/ui/Icon";
 
 export default function FeaturedPostCard({ post }: { post: BlogPost }) {
   return (
@@ -32,9 +33,7 @@ export default function FeaturedPostCard({ post }: { post: BlogPost }) {
                 href={`/blog/${post.slug}`}
               >
                 <span>Read Article</span>
-                <span className="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1">
-                  arrow_forward
-                </span>
+                <Icon name="arrow_forward" className="h-3.5 w-3.5 transition-transform group-hover:translate-x-1" />
               </MagneticLink>
             </div>
           </div>

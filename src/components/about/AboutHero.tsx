@@ -11,16 +11,16 @@ export default function AboutHero() {
             </span>
           </div>
           <div className="hidden md:flex flex-col gap-who-space-xs mt-who-space-3xl">
-            <span className="font-who-label-pill text-who-label-pill uppercase text-navy/45 tracking-widest">
+            <span className="font-who-label-pill text-who-label-pill uppercase text-navy/80 tracking-widest">
               DISCIPLINE
             </span>
             <p className="font-who-headline-sm text-who-headline-sm text-navy">
               Full Stack Developer
             </p>
-            <span className="font-who-label-pill text-who-label-pill uppercase text-navy/45 tracking-widest mt-who-space-sm">
+            <span className="font-who-label-pill text-who-label-pill uppercase text-navy/80 tracking-widest mt-who-space-sm">
               SPECIALTY
             </span>
-            <p className="font-who-body-sm text-who-body-sm text-navy/60">
+            <p className="font-who-body-sm text-who-body-sm text-navy/80">
               React &bull; Next.js &bull; AI Integrations
             </p>
           </div>
@@ -34,19 +34,20 @@ export default function AboutHero() {
             <div className="lg:col-span-8">
               <p className="font-who-body-lg text-who-body-lg text-navy leading-relaxed">
                 I&rsquo;m a full stack developer with 5+ years of experience
-                building web apps in React, Next.js and TypeScript. Since
-                2025 I&rsquo;ve been working on both frontend and backend,
-                connecting apps with third-party APIs, CRMs and AI tools like
-                WhatsApp chatbots, ElevenLabs voice agents and n8n.
+                building production web apps in React and TypeScript, four of
+                them with Next.js. Since 2025 I&rsquo;ve been working on both
+                frontend and backend, connecting apps with REST and GraphQL
+                APIs, CRMs and AI tools like WhatsApp chatbots, ElevenLabs
+                voice agents and n8n.
               </p>
-              <p className="font-who-body-md text-who-body-md text-navy/60 mt-who-space-md">
+              <p className="font-who-body-md text-who-body-md text-navy/80 mt-who-space-md">
                 I work directly with designers and clients and use Git and
                 pull requests every day.
               </p>
             </div>
             <div className="lg:col-span-4 bg-white rounded-xl p-who-space-md flex flex-col gap-who-space-sm shadow-sm">
               <div className="flex items-center justify-between">
-                <span className="font-who-label-pill text-who-label-pill uppercase tracking-widest text-navy/60">
+                <span className="font-who-label-pill text-who-label-pill uppercase tracking-widest text-navy/80">
                   YEARS ACTIVE
                 </span>
                 <span className="font-who-headline-sm text-who-headline-sm text-navy">
@@ -56,11 +57,11 @@ export default function AboutHero() {
               <div className="w-full bg-cream h-1.5 rounded-full overflow-hidden">
                 <div className="bg-coral h-full w-[85%] rounded-full" />
               </div>
-              <div className="flex items-center justify-between pt-who-space-xs text-navy/60">
+              <div className="flex items-center justify-between pt-who-space-xs text-navy/80">
                 <span className="font-who-label-pill text-who-label-pill uppercase tracking-wider">
                   LEADS DRIVEN (FUNDASSIST.AI)
                 </span>
-                <span className="font-who-headline-sm text-who-headline-sm text-teal">
+                <span className="font-who-headline-sm text-who-headline-sm text-teal-ink">
                   300+
                 </span>
               </div>

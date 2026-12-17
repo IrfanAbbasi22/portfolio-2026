@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
+import { usePathname } from "next/navigation";
 import NavOverlay from "@/components/nav/NavOverlay";
 import { useMagnetic } from "@/hooks/useMagnetic";
 
@@ -18,7 +19,22 @@ const EASE_HAMBURGER_OUT = "cubic-bezier(0.36,0,0.66,0)";
  * this fully independent avoids that class of bug entirely, matching how Dennis's own
  * `.btn-hamburger` lives directly under `<main>`, as a sibling of his `<header>`.
  */
+/** Below lg the header hides its links, so on pages other than home (whose hero has its
+ *  own nav bar) the menu button is the only way around and must show from the top. */
+const NARROW = "(max-width: 1023px)";
+const subscribeNarrow = (onChange: () => void) => {
+  const query = window.matchMedia(NARROW);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+};
+
 export default function HamburgerMenu() {
+  const pathname = usePathname();
+  const isNarrow = useSyncExternalStore(
+    subscribeNarrow,
+    () => window.matchMedia(NARROW).matches,
+    () => false,
+  );
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
   const { ref: hamburgerRef, textRef: barsRef } = useMagnetic<HTMLButtonElement, HTMLSpanElement>({
@@ -36,21 +52,38 @@ export default function HamburgerMenu() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const isVisible = isScrolled || isNavOpen || (isNarrow && pathname !== "/");
+
+  const closeMenu = useCallback(
+    (returnFocus?: boolean) => {
+      setIsNavOpen(false);
+      if (returnFocus) hamburgerRef.current?.focus();
+    },
+    [hamburgerRef],
+  );
+
   return (
     <>
       <button
         ref={hamburgerRef}
-        aria-label={isNavOpen ? "Close Menu" : "Open Menu"}
+        id="site-menu-toggle"
+        type="button"
+        aria-label={isNavOpen ? "Close menu" : "Open menu"}
+        aria-expanded={isNavOpen}
+        aria-controls="site-menu"
+        // Scaled to nothing while hidden: keep it out of the tab order and the a11y tree too.
+        tabIndex={isVisible ? 0 : -1}
+        aria-hidden={isVisible ? undefined : true}
         data-magnetic
         onClick={() => setIsNavOpen((v) => !v)}
-        className="fixed z-[105] flex items-center justify-center overflow-hidden rounded-full bg-navy ring-1 ring-inset ring-cream/20 group cursor-pointer"
+        className="fixed z-[105] flex items-center justify-center overflow-hidden rounded-full bg-navy ring-1 ring-inset ring-cream/20 group cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-coral"
         style={{
           top: "1.5rem",
           right: "1.5rem",
           width: "clamp(3.5rem, 5.5vw, 4.5rem)",
           height: "clamp(3.5rem, 5.5vw, 4.5rem)",
-          transform: `scale(${isScrolled || isNavOpen ? 1 : 0})`,
-          transition: `transform .4s ${isScrolled || isNavOpen ? EASE_HAMBURGER_IN : EASE_HAMBURGER_OUT}`,
+          transform: `scale(${isVisible ? 1 : 0})`,
+          transition: `transform .4s ${isVisible ? EASE_HAMBURGER_IN : EASE_HAMBURGER_OUT}`,
         }}
       >
         <span
@@ -77,7 +110,7 @@ export default function HamburgerMenu() {
         </span>
       </button>
 
-      <NavOverlay isOpen={isNavOpen} onClose={() => setIsNavOpen(false)} />
+      <NavOverlay isOpen={isNavOpen} onClose={closeMenu} toggleId="site-menu-toggle" />
     </>
   );
 }

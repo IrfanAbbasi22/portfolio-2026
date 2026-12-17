@@ -1,4 +1,5 @@
 import { StackCard, StackCards } from "@/components/ui/StackCards";
+import Icon from "@/components/ui/Icon";
 
 export default function Academics({
   eyebrow = "04 / PEDAGOGY",
@@ -19,7 +20,7 @@ export default function Academics({
             ACADEMICS
           </h2>
         </div>
-        {/* Stacked oldest to newest, so the in-progress degree scrolls to rest
+        {/* Stacked oldest to newest, so the latest degree scrolls to rest
             on top of the stack — mirrors ExperienceTimeline's treatment. */}
         <StackCards className="lg:col-span-8 xl:col-span-9 flex flex-col gap-who-space-xl">
           {/* BA */}
@@ -29,7 +30,7 @@ export default function Academics({
                 <span className="font-who-label-pill text-who-label-pill bg-cream text-navy px-who-space-sm py-who-space-xs rounded-full uppercase font-bold">
                   UNDERGRADUATE
                 </span>
-                <span className="font-who-label-interactive text-who-label-interactive text-navy/60 uppercase">
+                <span className="font-who-label-interactive text-who-label-interactive text-navy/80 uppercase">
                   2017 &ndash; 2020
                 </span>
               </div>
@@ -39,16 +40,14 @@ export default function Academics({
               <p className="font-who-body-md text-who-body-md text-navy mt-who-space-xs">
                 Delhi University
               </p>
-              <p className="font-who-body-sm text-who-body-sm text-navy/60 mt-who-space-sm">
+              <p className="font-who-body-sm text-who-body-sm text-navy/80 mt-who-space-sm">
                 Built a foundation in analysis, communication, and critical
                 thinking &mdash; skills that carry directly into writing
                 clear interfaces and designing for real people.
               </p>
             </div>
             <div className="pt-who-space-lg flex items-center gap-who-space-xs text-navy">
-              <span className="material-symbols-outlined text-[18px]">
-                workspace_premium
-              </span>
+              <Icon name="award" className="h-[18px] w-[18px]" />
               <span className="font-who-label-pill text-who-label-pill uppercase tracking-wider">
                 Degree Completed
               </span>
@@ -58,11 +57,11 @@ export default function Academics({
           <StackCard className="bg-white rounded-xl p-who-space-lg flex flex-col justify-between shadow-sm">
             <div>
               <div className="flex items-center justify-between mb-who-space-sm">
-                <span className="font-who-label-pill text-who-label-pill bg-teal/20 text-teal px-who-space-sm py-who-space-xs rounded-full uppercase font-bold">
+                <span className="font-who-label-pill text-who-label-pill bg-teal/20 text-teal-ink px-who-space-sm py-who-space-xs rounded-full uppercase font-bold">
                   POSTGRADUATE
                 </span>
-                <span className="font-who-label-interactive text-who-label-interactive text-navy/60 uppercase">
-                  Mar 2024 &ndash; 2026
+                <span className="font-who-label-interactive text-who-label-interactive text-navy/80 uppercase">
+                  2024 &ndash; 2026
                 </span>
               </div>
               <h3 className="font-who-headline-sm text-who-headline-sm text-navy uppercase">
@@ -71,15 +70,15 @@ export default function Academics({
               <p className="font-who-body-md text-who-body-md text-navy mt-who-space-xs">
                 Manipal University Jaipur
               </p>
-              <p className="font-who-body-sm text-who-body-sm text-navy/60 mt-who-space-sm">
+              <p className="font-who-body-sm text-who-body-sm text-navy/80 mt-who-space-sm">
                 In-depth study of algorithms, data structures, modern
                 software engineering practices, and web services.
               </p>
             </div>
             <div className="pt-who-space-lg flex items-center gap-who-space-xs text-navy">
-              <span className="material-symbols-outlined text-[18px]">school</span>
+              <Icon name="school" className="h-[18px] w-[18px]" />
               <span className="font-who-label-pill text-who-label-pill uppercase tracking-wider">
-                MCA In Progress &bull; Class of &lsquo;26
+                Degree Completed &bull; Sept 2026
               </span>
             </div>
           </StackCard>

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { curtainClosing, curtainLifting } from "@/lib/curtain";
 import CurvedArc from "./CurvedArc";
 
 if (typeof window !== "undefined") {
@@ -33,6 +34,7 @@ export default function PageTransitionProvider() {
 
     document.documentElement.style.cursor = "wait";
     isCoveredRef.current = true;
+    curtainClosing();
 
     // Safety net: if building/running this timeline throws, `isCoveredRef` would
     // otherwise stay `true` forever — the curtain is left fully covering the screen
@@ -49,16 +51,19 @@ export default function PageTransitionProvider() {
         },
       });
 
-      tl.set(root, { top: "100%" });
+      // Moved with transform, not top: animating top is a layout shift (CLS) on every
+      // frame. y: 0 clears the pixel offset GSAP reads from the initial inline transform.
+      tl.set(root, { y: 0, yPercent: 100 });
       tl.set(arcTop, { height: arcHeight });
       // curtain rises from the bottom of the screen
-      tl.to(root, { duration: 0.5, top: "0%", ease: "power4.in" });
+      tl.to(root, { duration: 0.5, yPercent: 0, ease: "power4.in" });
       // mirrored arc at the top edge, growing in sync
       tl.to(arcTop, { duration: 0.4, height: "0vh", ease: "power4.in" }, "-=.4");
     } catch (error) {
       console.error("Page transition failed to start; navigating without it.", error);
       document.documentElement.style.cursor = "auto";
       isCoveredRef.current = false;
+      curtainLifting();
       const href = pendingHrefRef.current;
       pendingHrefRef.current = null;
       if (href) router.push(href);
@@ -71,6 +76,7 @@ export default function PageTransitionProvider() {
     if (!root || !arcBottom) return;
 
     window.scrollTo(0, 0);
+    curtainLifting();
 
     // Safety net, same reasoning as playOut's: a throw here would otherwise leave
     // `isCoveredRef` stuck `true` and the curtain stuck fully covering the new page,
@@ -79,7 +85,7 @@ export default function PageTransitionProvider() {
       document.documentElement.style.cursor = "auto";
       isCoveredRef.current = false;
       pendingHrefRef.current = null;
-      root.style.top = "100%";
+      gsap.set(root, { y: 0, yPercent: 100 });
       gsap.set(document.querySelectorAll<HTMLElement>("main .once-in"), {
         clearProps: "transform",
       });
@@ -109,9 +115,9 @@ export default function PageTransitionProvider() {
 
       tl.set(arcBottom, { height: arcHeight });
       // curtain continues up and off-screen, curved trailing edge collapsing behind it
-      tl.to(root, { duration: 0.8, top: "-100%", ease: "power3.inOut" });
+      tl.to(root, { duration: 0.8, yPercent: -100, ease: "power3.inOut" });
       tl.to(arcBottom, { duration: 0.85, height: "0vh", ease: "power3.inOut" }, "-=.6");
-      tl.set(root, { top: "100%" }, "+=0");
+      tl.set(root, { yPercent: 100 }, "+=0");
       // new page's content rises into place, overlapping the curtain's lift
       tl.to(
         onceInEls,
@@ -184,7 +190,7 @@ export default function PageTransitionProvider() {
     <div
       ref={rootRef}
       className="fixed left-0 right-0 h-screen w-full z-[300] bg-navy pointer-events-none"
-      style={{ top: "100%" }}
+      style={{ top: 0, transform: "translateY(100%)" }}
       aria-hidden
     >
       <CurvedArc ref={arcTopRef} edge="top" />

@@ -64,11 +64,11 @@ export default function Footer() {
           {/* Big Display Header & CTA Row */}
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8 pb-12 md:pb-16 border-b border-white/15">
             <div>
-              <span className="text-xs font-mono tracking-[0.25em] uppercase text-teal font-bold block mb-3">
-                DESIGN · DEVELOPMENT · AI
+              <span className="text-xs font-mono tracking-[0.25em] uppercase text-teal-light font-bold block mb-3">
+                FRONTEND · FULL STACK · AI INTEGRATIONS
               </span>
               <h2 className="font-condensed text-[48px] sm:text-[68px] md:text-[88px] lg:text-[104px] leading-[0.88] uppercase text-white tracking-wide">
-                HAVE A PROJECT IN MIND?
+                GET IN TOUCH.
                 <br />
                 <span className="text-coral">LET&apos;S TALK.</span>
               </h2>
@@ -79,9 +79,9 @@ export default function Footer() {
                 strength={40}
                 strengthText={20}
                 className="shadow-lg gap-3"
-                href="mailto:irfanabbasiccx@gmail.com?subject=Project%20Inquiry"
+                href="mailto:irfanabbasiccx@gmail.com"
               >
-                START AN ENGAGEMENT <span aria-hidden>→</span>
+                SEND AN EMAIL <span aria-hidden>→</span>
               </MagneticButton>
             </div>
           </div>
@@ -90,36 +90,36 @@ export default function Footer() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pt-12 pb-12 border-b border-white/10">
             {/* Column 1: Navigation */}
             <div className="md:col-span-4 flex flex-col items-start gap-2.5">
-              <span className="font-mono text-xs uppercase tracking-widest text-white/50 block mb-1">
+              <span className="font-mono text-xs uppercase tracking-widest text-white/75 block mb-1">
                 [ SITEMAP ]
               </span>
               <MagneticLink
-                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal transition-colors"
+                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal-light transition-colors"
                 href="/about"
               >
                 WHO I AM
               </MagneticLink>
               <MagneticLink
-                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal transition-colors"
+                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal-light transition-colors"
                 href="/#what-i-do"
               >
                 WHAT I DO
               </MagneticLink>
               <MagneticLink
-                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal transition-colors"
+                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal-light transition-colors"
                 href="/#selected-works"
               >
                 SELECTED WORKS
               </MagneticLink>
               {/* Blog is hidden for now — see Header.tsx and NavOverlay.tsx for the matching omissions. */}
               <MagneticLink
-                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal transition-colors"
+                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal-light transition-colors"
                 href="/#skills-experience"
               >
                 SKILLS &amp; EXPERIENCE
               </MagneticLink>
               <MagneticLink
-                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal transition-colors"
+                className="inline-block font-condensed text-2xl uppercase tracking-wider text-white hover:text-teal-light transition-colors"
                 href="/contact"
               >
                 CONTACT
@@ -128,11 +128,11 @@ export default function Footer() {
 
             {/* Column 2: Direct Inquiries */}
             <div className="md:col-span-5 flex flex-col items-start gap-2">
-              <span className="font-mono text-xs uppercase tracking-widest text-white/50 block mb-1">
+              <span className="font-mono text-xs uppercase tracking-widest text-white/75 block mb-1">
                 [ DIRECT INQUIRIES ]
               </span>
               <MagneticLink
-                className="inline-block font-mono text-sm md:text-base font-bold text-white hover:text-teal transition-colors tracking-wide"
+                className="inline-block font-mono text-sm md:text-base font-bold text-white hover:text-teal-light transition-colors tracking-wide"
                 href="mailto:irfanabbasiccx@gmail.com"
               >
                 irfanabbasiccx@gmail.com
@@ -143,20 +143,18 @@ export default function Footer() {
               >
                 +91 98215 58370
               </MagneticLink>
-              <p className="font-mono text-xs text-white/60 pt-2">
+              <p className="font-mono text-xs text-white/75 pt-2">
                 NEW DELHI, INDIA · UTC +05:30
-                <br />
-                OPEN TO FULL-TIME FULL STACK ROLES · DELHI NCR
               </p>
             </div>
 
             {/* Column 3: Socials */}
             <div className="md:col-span-3 flex flex-col items-start md:items-end gap-2">
-              <span className="font-mono text-xs uppercase tracking-widest text-white/50 block mb-1">
+              <span className="font-mono text-xs uppercase tracking-widest text-white/75 block mb-1">
                 [ CONNECT ]
               </span>
               <MagneticLink
-                className="inline-block font-mono text-xs uppercase tracking-[0.2em] font-semibold text-white/80 hover:text-teal transition-colors"
+                className="inline-block font-mono text-xs uppercase tracking-[0.2em] font-semibold text-white/80 hover:text-teal-light transition-colors"
                 href="https://www.linkedin.com/in/irfan-abbasii/"
                 rel="noreferrer"
                 target="_blank"
@@ -164,7 +162,7 @@ export default function Footer() {
                 LINKEDIN ↗
               </MagneticLink>
               <MagneticLink
-                className="inline-block font-mono text-xs uppercase tracking-[0.2em] font-semibold text-white/80 hover:text-teal transition-colors"
+                className="inline-block font-mono text-xs uppercase tracking-[0.2em] font-semibold text-white/80 hover:text-teal-light transition-colors"
                 href="https://github.com/IrfanAbbasi22"
                 rel="noreferrer"
                 target="_blank"
@@ -175,7 +173,7 @@ export default function Footer() {
           </div>
 
           {/* Bottom Meta */}
-          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs text-white/60">
+          <div className="pt-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 font-mono text-xs text-white/75">
             <div className="flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-teal"></div>
               <span className="font-bold text-white uppercase">MOHD IRFAN</span>

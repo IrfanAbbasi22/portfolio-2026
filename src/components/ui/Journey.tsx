@@ -61,27 +61,29 @@ export function JourneyStop({
           aria-hidden
           className="absolute left-[19px] top-[46px] h-full w-[2px] text-navy/30 lg:left-5 lg:h-[2px] lg:w-[calc(100%+3rem)]"
         >
-          <span className="route-dash absolute inset-0" />
+          <span className="route-dash-clip">
+            <span className="route-dash" />
+          </span>
           {[0, 1.2, 2.4].map((delay) => (
-            <svg
-              key={delay}
-              viewBox="0 0 12 12"
-              className="route-arrow -ml-[5px] -mt-[5px] h-3 w-3 text-coral lg:ml-0 lg:mt-0 lg:-translate-y-[5px] rotate-90 lg:rotate-0"
-              style={{ animationDelay: `${delay}s` }}
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <path d="M3 1.5 8.5 6 3 10.5" />
-            </svg>
+            <span key={delay} className="route-arrow-track" style={{ animationDelay: `${delay}s` }}>
+              <svg
+                viewBox="0 0 12 12"
+                className="route-arrow -ml-[5px] -mt-[5px] h-3 w-3 text-coral lg:ml-0 lg:mt-0 lg:-translate-y-[5px] rotate-90 lg:rotate-0"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 1.5 8.5 6 3 10.5" />
+              </svg>
+            </span>
           ))}
         </span>
       )}
 
       <div>
-        <span className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-coral block mb-2">
+        <span className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-coral-ink block mb-2">
           {eyebrow} {stop}
         </span>
         <h3 className="font-condensed text-2xl uppercase leading-none tracking-wide text-navy mb-2">

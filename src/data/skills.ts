@@ -1,117 +1,79 @@
-export type SkillCategory = {
-  badgeLabel: string;
-  badgeClassName: string;
-  metricLabel: string;
-  metricClassName: string;
+/**
+ * Skills, grouped and worded as on the CV (public/Mohd_Irfan_CV.pdf). The one source for
+ * both the home page (SkillsExperience) and About (SkillsMatrix); each of those keeps its
+ * own look in its component. Add a skill here only once it is on the CV.
+ */
+export type SkillGroupId = "frontend" | "architecture" | "backend" | "ai" | "platforms" | "tools";
+
+export type SkillGroup = {
+  id: SkillGroupId;
   title: string;
-  description: string;
-  tags: string[];
+  summary: string;
+  skills: string[];
 };
 
-export const skillCategories: SkillCategory[] = [
+export const skillGroups: SkillGroup[] = [
   {
-    badgeLabel: "CORE PLATFORMS",
-    badgeClassName: "bg-navy text-cream",
-    metricLabel: "FAST & RESPONSIVE UI",
-    metricClassName: "text-teal",
-    title: "FRONTEND",
-    description:
-      "Building fast, reliable interfaces and design systems that hold up at scale.",
-    tags: [
+    id: "frontend",
+    title: "Frontend",
+    summary: "Production React and TypeScript, with Next.js for SEO and page speed.",
+    skills: [
       "React",
-      "Next.js",
       "TypeScript",
       "JavaScript (ES6+)",
+      "Next.js",
       "Redux",
-      "Tailwind CSS",
+      "HTML5",
+      "CSS3",
       "Sass",
+      "Tailwind CSS",
       "Bootstrap",
-      "GSAP",
     ],
   },
   {
-    badgeLabel: "SERVER SIDE",
-    badgeClassName: "bg-navy text-white",
-    metricLabel: "APIS & DATA",
-    metricClassName: "text-navy/70",
-    title: "BACKEND & APIS",
-    description:
-      "REST and GraphQL APIs, server-side logic, and the databases behind them.",
-    tags: ["Node.js", "Express", "PHP", "Laravel", "REST APIs", "GraphQL", "MongoDB"],
-  },
-  {
-    badgeLabel: "INTELLIGENCE",
-    badgeClassName: "bg-coral text-white",
-    metricLabel: "AUTOMATION",
-    metricClassName: "text-coral",
-    title: "AI & AUTOMATION",
-    description:
-      "WhatsApp chatbots, voice agents, and workflow automation that routes leads automatically.",
-    tags: [
-      "WhatsApp Chatbots",
-      "ElevenLabs Voice Agents",
-      "n8n Workflows",
-      "Lead Routing",
+    id: "architecture",
+    title: "Architecture & Quality",
+    summary: "Component libraries, state and async data, and the performance work around them.",
+    skills: [
+      "Reusable component libraries",
+      "Design systems",
+      "State management",
+      "Async data handling",
+      "Code splitting",
+      "Lazy loading",
+      "Dynamic imports",
+      "Error handling",
+      "Code reviews",
     ],
   },
   {
-    badgeLabel: "COMMERCE & CMS",
-    badgeClassName: "bg-teal text-navy",
-    metricLabel: "PLATFORMS",
-    metricClassName: "text-teal",
-    title: "PLATFORMS",
-    description:
-      "Shopify, WordPress, and Webflow builds, plus CRM integration for lead-driven sites.",
-    tags: ["Shopify", "WordPress", "WooCommerce", "Webflow", "LeadSquared CRM"],
+    id: "backend",
+    title: "Backend & APIs",
+    summary: "REST and GraphQL APIs, server-side logic and the databases behind them.",
+    skills: ["REST APIs", "GraphQL", "Node.js", "Express", "PHP", "Laravel", "MongoDB"],
   },
-];
-
-export type ExperienceRole = {
-  period: string;
-  company: string;
-  role: string;
-  roleAccentClassName: string;
-  badges?: { label: string; className: string }[];
-  description: string;
-  tags: string[];
-};
-
-export const experienceRoles: ExperienceRole[] = [
   {
-    period: "FEB 2025 — PRESENT",
-    company: "NEXGEN INNOVATORS",
-    role: "FULL STACK DEVELOPER",
-    roleAccentClassName: "text-coral",
-    badges: [
-      {
-        label: "Rising Star 2023",
-        className: "bg-teal/20 text-navy",
-      },
-      {
-        label: "Appreciation 2024",
-        className: "bg-navy/10 text-navy",
-      },
+    id: "ai",
+    title: "AI",
+    summary: "AI features integrated through webhooks, and AI-assisted coding in daily development.",
+    skills: [
+      "WhatsApp chatbots",
+      "ElevenLabs voice agents",
+      "n8n workflows",
+      "Webhooks",
+      "AI-assisted coding",
     ],
-    description:
-      "Built the frontend and AI lead-capture flow for fundassist.ai (WhatsApp chatbot, n8n, and an ElevenLabs voice agent), bringing in 300+ leads with about a 70% callback conversion. Rebuilt delhi-ivf.com from React to Next.js, adding a WhatsApp OTP gate that cut spam by about 80% and now sends 100+ genuine leads a week to LeadSquared. Also built sproutai.tech on Webflow with GSAP scroll animations.",
-    tags: ["NEXT.JS", "N8N", "ELEVENLABS", "WHATSAPP", "LEADSQUARED"],
   },
   {
-    period: "DEC 2021 — JAN 2025",
-    company: "NEXGEN INNOVATORS",
-    role: "FRONTEND DEVELOPER",
-    roleAccentClassName: "text-teal",
-    description:
-      "Built and maintained reusable React component libraries used across client projects. Improved load times on slower networks with lazy loading, dynamic imports, and better state management. Developed HL Giggs, a headless WooCommerce store on Next.js, and a custom WordPress theme with a social login flow for kcsshop.in.",
-    tags: ["REACT", "WOOCOMMERCE", "WORDPRESS"],
+    id: "platforms",
+    title: "Platforms",
+    summary: "The commerce, CMS and CRM platforms client projects run on.",
+    skills: ["Shopify", "WordPress (headless, WooCommerce)", "Webflow", "LeadSquared CRM"],
   },
   {
-    period: "AUG 2020 — DEC 2021",
-    company: "DELHI WEB MASTER",
-    role: "JR. WEB DEVELOPER",
-    roleAccentClassName: "text-navy/70",
-    description:
-      "Built responsive, cross-browser websites with HTML, CSS, JavaScript, and Bootstrap for 5+ clients, turning design mockups into pixel-accurate, interactive pages with jQuery.",
-    tags: ["HTML", "CSS", "JAVASCRIPT", "BOOTSTRAP", "JQUERY"],
+    id: "tools",
+    title: "Tools",
+    summary: "The everyday toolchain for shipping through pull requests.",
+    skills: ["Git and GitHub", "VS Code", "Postman", "npm", "AWS (basic)"],
   },
 ];

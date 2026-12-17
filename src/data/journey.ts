@@ -23,7 +23,7 @@ export const journeyMilestones: JourneyMilestone[] = [
     role: "FRONTEND DEVELOPER",
     period: "DEC 2021 — JAN 2025",
     description:
-      "Built reusable React component libraries, a headless WooCommerce store (HL Giggs), and a custom WordPress theme for kcsshop.in.",
+      "Built reusable React component libraries and a shared design system, a headless WooCommerce store on Next.js (HL Giggs), and client sites for Vision Media and Mink Lifestyle Retail.",
   },
   {
     stop: "03",
@@ -31,6 +31,6 @@ export const journeyMilestones: JourneyMilestone[] = [
     role: "FULL STACK DEVELOPER",
     period: "FEB 2025 — PRESENT",
     description:
-      "Building AI lead-capture flows with WhatsApp chatbots, n8n, and ElevenLabs voice agents, and rebuilding client sites in Next.js.",
+      "Rebuilt delhi-ivf.com in Next.js with a WhatsApp-OTP enquiry flow and LeadSquared CRM sync, and built the AI lead-capture flow for fundassist.ai on WordPress.",
   },
 ];

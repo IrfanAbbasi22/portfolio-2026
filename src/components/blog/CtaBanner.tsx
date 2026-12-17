@@ -1,4 +1,5 @@
-﻿export default function CtaBanner() {
+import Icon from "@/components/ui/Icon";
+export default function CtaBanner() {
   return (
     <section className="w-full px-4 sm:px-6 lg:px-10 pb-16">
       <div className="bg-navy text-cream rounded-[2.5rem] p-8 sm:p-14 lg:p-16">
@@ -12,9 +13,7 @@
                 PARLIAMONE
               </span>
               <div className="w-12 h-12 rounded-full bg-teal text-navy flex items-center justify-center transition-transform hover:scale-110 cursor-pointer">
-                <span className="material-symbols-outlined font-bold">
-                  arrow_forward
-                </span>
+                <Icon name="arrow_forward" className="h-5 w-5" />
               </div>
             </div>
           </div>

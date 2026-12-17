@@ -5,12 +5,17 @@ import { useCallback, useEffect, useRef } from "react";
 import { cn } from "@/lib/utils";
 
 const morphTime = 1.5;
-const cooldownTime = 0.5;
+/** Seconds each text rests, fully legible, between morphs. */
+const cooldownTime = 2.5;
+/** Seconds the first text holds, server-rendered, before the first morph. */
+const firstHold = 2.5;
 
 const useMorphingText = (texts: string[]) => {
   const textIndexRef = useRef(0);
   const morphRef = useRef(0);
-  const cooldownRef = useRef(0);
+  // Starts in a cooldown: the first text is already showing (server-rendered in the
+  // second span, which is the one a cooldown shows), so it holds before morphing.
+  const cooldownRef = useRef(firstHold);
   const timeRef = useRef(new Date());
 
   const text1Ref = useRef<HTMLSpanElement>(null);
@@ -64,6 +69,7 @@ const useMorphingText = (texts: string[]) => {
   }, []);
 
   useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let animationFrameId: number;
 
     const animate = () => {
@@ -98,13 +104,16 @@ const Texts: React.FC<Pick<MorphingTextProps, "texts">> = ({ texts }) => {
   return (
     <>
       <span
-        className="absolute inset-x-0 top-0 m-auto inline-block w-full"
+        className="absolute inset-x-0 top-0 m-auto inline-block w-full opacity-0"
         ref={text1Ref}
       />
+      {/* The first text is in the HTML, so it paints without JavaScript. */}
       <span
         className="absolute inset-x-0 top-0 m-auto inline-block w-full"
         ref={text2Ref}
-      />
+      >
+        {texts[0]}
+      </span>
     </>
   );
 };
@@ -128,6 +137,7 @@ const SvgFilters: React.FC = () => (
 
 const MorphingText: React.FC<MorphingTextProps> = ({ texts, className }) => (
   <div
+    aria-hidden
     className={cn(
       "relative mx-auto h-16 w-full max-w-screen-md text-center font-sans text-[40pt] font-bold leading-none [filter:url(#threshold)_blur(0.6px)] md:h-24 lg:text-[6rem]",
       className,

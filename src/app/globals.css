@@ -11,6 +11,16 @@
   --color-lavender: #ae90b7;
   --color-coral: #ff595a;
 
+  /* Text-only shades of the two accents, for small text where the base colour fails
+     WCAG AA contrast (teal on white is 2.7:1, coral on cream 2.7:1, either on navy ~3.4:1).
+     Fills, icons, lines and large type keep using teal and coral themselves.
+       teal-ink  on cream / white  4.9 / 5.7:1      coral-ink  on cream / white  4.8 / 5.6:1
+       teal-light on navy          5.8:1            coral-light on navy          4.9:1 */
+  --color-teal-ink: #2a716b;
+  --color-teal-light: #8ad3cc;
+  --color-coral-ink: #c2312f;
+  --color-coral-light: #ff9b9b;
+
   /* About spacing scale */
   --spacing-who-space-xl: 3rem;
   --spacing-who-margin-desktop: 3.5rem;
@@ -146,65 +156,82 @@
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-/* "What I do" travel route: dashed path that flows, with chevrons travelling along it
-   and map pins that pulse. Horizontal on lg (three stops in a row), vertical below. */
+/* "What I do" / Journey travel route: dashed path that flows, with chevrons travelling
+   along it and map pins that pulse. Horizontal on lg (stops in a row), vertical below.
+   Only transform and opacity animate, so the browser runs these on the compositor:
+   animating top/left/background-position (as before) meant style, layout and paint work
+   on the main thread every frame, forever. */
+.route-dash-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
 .route-dash {
+  position: absolute;
+  inset: -12px 0 0 0;
   background-image: repeating-linear-gradient(
     180deg,
     currentColor 0 6px,
     transparent 6px 12px
   );
-  background-size: 2px 12px;
-  background-repeat: repeat-y;
   animation: route-dash-v 0.9s linear infinite;
+}
+
+/* Full-size track the chevron rides on: moving the track by its own size moves the
+   chevron the length of the route. */
+.route-arrow-track {
+  position: absolute;
+  inset: 0;
+  animation: route-travel-v 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .route-arrow {
   position: absolute;
-  animation: route-travel-v 3.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  left: 0;
+  top: 0;
 }
 
 @media (min-width: 1024px) {
   .route-dash {
+    inset: 0 0 0 -12px;
     background-image: repeating-linear-gradient(
       90deg,
       currentColor 0 6px,
       transparent 6px 12px
     );
-    background-size: 12px 2px;
-    background-repeat: repeat-x;
     animation-name: route-dash-h;
   }
 
-  .route-arrow {
+  .route-arrow-track {
     animation-name: route-travel-h;
   }
 }
 
 @keyframes route-dash-v {
   to {
-    background-position: 0 12px;
+    transform: translateY(12px);
   }
 }
 
 @keyframes route-dash-h {
   to {
-    background-position: 12px 0;
+    transform: translateX(12px);
   }
 }
 
 @keyframes route-travel-v {
-  0% { top: 0; opacity: 0; }
+  0% { transform: translateY(0); opacity: 0; }
   12% { opacity: 1; }
   88% { opacity: 1; }
-  100% { top: calc(100% - 12px); opacity: 0; }
+  100% { transform: translateY(calc(100% - 12px)); opacity: 0; }
 }
 
 @keyframes route-travel-h {
-  0% { left: 0; opacity: 0; }
+  0% { transform: translateX(0); opacity: 0; }
   12% { opacity: 1; }
   88% { opacity: 1; }
-  100% { left: calc(100% - 12px); opacity: 0; }
+  100% { transform: translateX(calc(100% - 12px)); opacity: 0; }
 }
 
 @keyframes pin-pulse {
@@ -218,8 +245,306 @@
 
 @media (prefers-reduced-motion: reduce) {
   .route-dash,
-  .route-arrow,
+  .route-arrow-track,
   .route-pin-pulse {
     animation: none;
+  }
+}
+
+/* Home hero. Everything is derived from --hero-type (the base headline size). A headline
+   block is always 1.88em tall: two lines whose scales add up to 2, at 0.94 line height. */
+.hero {
+  --hero-type: 22vw;
+  --hero-card-w: min(64vw, 17rem);
+  --hero-card-h: calc(var(--hero-card-w) * 1.42);
+  /* Phones: the card is sandwiched between the two lines, overlapping a quarter of each. */
+  --hero-stage-h: calc(var(--hero-type) * 1.38 + var(--hero-card-h));
+  --hero-card-y: 50%;
+  --hero-cell: clamp(3rem, 4.86vw, 4.5rem);
+}
+
+.hero-fold {
+  min-height: calc(100svh - 8.5rem);
+}
+
+.hero-intro {
+  margin-top: 1.75rem;
+}
+
+.hero-strip {
+  margin-top: 2.25rem;
+}
+
+@media (min-width: 768px) {
+  .hero {
+    /* Sized to leave the title, value line and the three buttons above the fold, but
+       never so small (short laptop screens) that the card hides most of the headline.
+       24rem is the height the intro needs under the headline; the 12vw floor keeps the
+       buttons in view on wide-but-short screens (1536×730 at 125% scaling, 1366×657). */
+    --hero-type: clamp(8.5rem, max(12vw, min(18.8vw, (100svh - 24rem) / 1.88)), 26rem);
+    --hero-card-w: clamp(13.25rem, calc(var(--hero-type) * 0.96), 21rem);
+    --hero-stage-h: calc(var(--hero-type) * 1.88);
+    --hero-card-y: 64%;
+  }
+
+  .hero-intro {
+    margin-top: 3.5rem;
+  }
+}
+
+/* Upright tablets have height to spare, so they get the sandwich too. */
+@media (min-width: 768px) and (max-aspect-ratio: 1 / 1) {
+  .hero {
+    --hero-type: 21.5vw;
+    --hero-card-w: 19rem;
+    --hero-stage-h: calc(var(--hero-type) * 1.22 + var(--hero-card-h));
+    --hero-card-y: 50%;
+  }
+}
+
+.hero-line-field {
+  top: -5rem;
+  left: 50%;
+  width: 100vw;
+  height: calc(100% + 5rem);
+  translate: -50% 0;
+}
+
+.hero-grid {
+  height: 100svh;
+  --hero-grid-line: color-mix(in srgb, var(--color-navy) 15%, transparent);
+  background-image:
+    linear-gradient(to right, var(--hero-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--hero-grid-line) 1px, transparent 1px);
+  background-size: var(--hero-cell) var(--hero-cell);
+  mask-image: linear-gradient(to bottom, #000 40%, transparent 88%);
+}
+
+.hero-stage {
+  position: relative;
+  height: var(--hero-stage-h);
+}
+
+.hero-headline {
+  position: absolute;
+  inset: 0;
+  font-family: var(--font-display);
+  font-size: var(--hero-type);
+  text-transform: uppercase;
+  text-align: center;
+  white-space: nowrap;
+  color: var(--color-ink);
+}
+
+.hero-phrase {
+  position: absolute;
+  inset: 0 -1rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.hero-slot {
+  display: block;
+  font-size: calc(1em * var(--hero-line-scale));
+}
+
+.hero-line {
+  display: block;
+  height: 0.94em;
+  line-height: 0.94;
+  letter-spacing: -0.012em;
+  overflow: clip;
+}
+
+/* The edges of the block that a full-width line ("FULL-STACK") fills. */
+.hero-slot:not([data-align="center"]) .hero-line {
+  padding-inline: calc(50% - var(--hero-type) * 2.08);
+  text-align: start;
+}
+
+.hero-slot[data-align="end"] .hero-line {
+  text-align: end;
+}
+
+.hero-phrase:not(:first-child) .hero-line {
+  visibility: hidden;
+}
+
+.hero-line-inner {
+  display: block;
+}
+
+.hero-char {
+  display: inline-block;
+}
+
+/* Hero entrance. CSS rather than GSAP so it starts with the server-rendered first paint:
+   the card and the headline are the page's largest elements, and waiting for JavaScript
+   to reveal them is what made LCP slow on phones. Same choreography as before: the grid
+   fades in, the first phrase rises letter by letter from the middle (expo.out), then the
+   card drops into place (back.out). `backwards` fill only: once finished, GSAP owns these
+   transforms again (the headline morph, the card's float and tilt). HeroSection sets
+   data-waiting while a page-transition curtain still covers the hero. */
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes hero-char-rise {
+  from {
+    transform: translateY(108%) rotate(5deg);
+  }
+}
+
+@keyframes hero-card-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-170px) rotate(16deg) scale(1.08);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-grid {
+    animation: hero-fade-in 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94) 0.15s backwards;
+  }
+
+  .hero-phrase[data-phrase="0"] .hero-char {
+    animation: hero-char-rise 1.25s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+    animation-delay: calc(0.2s + var(--hero-char-delay, 0s));
+  }
+
+  [data-hero-card] {
+    animation: hero-card-drop 1.15s cubic-bezier(0.34, 1.45, 0.64, 1) 0.4s backwards;
+  }
+
+  .hero[data-waiting] :is(.hero-grid, .hero-char, [data-hero-card]) {
+    animation-play-state: paused;
+  }
+}
+
+.hero-card-anchor {
+  position: absolute;
+  top: var(--hero-card-y);
+  left: 50%;
+  width: var(--hero-card-w);
+  translate: -50% -50%;
+}
+
+.hero-card {
+  container-type: inline-size;
+}
+
+/* The lanyard slot is a real hole: the headline and the line show through it. */
+.hero-card-face {
+  background-color: color-mix(in srgb, var(--color-cream) 45%, white);
+  mask:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 10'%3E%3Crect width='40' height='10' rx='5'/%3E%3C/svg%3E")
+      50% 4.6cqw / 15cqw 3.75cqw no-repeat,
+    linear-gradient(#000, #000);
+  mask-composite: exclude;
+}
+
+.hero-card-grain {
+  opacity: 0.5;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .21 0 0 0 0 .27 0 0 0 0 .33 0 0 0 .28 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.hero-card-light {
+  mix-blend-mode: multiply;
+  background: radial-gradient(
+    closest-side,
+    transparent 35%,
+    color-mix(in srgb, var(--color-navy) 15%, transparent) 100%
+  );
+}
+
+.hero-seal {
+  mask: url("/images/hero/seal-mask.svg") center / contain no-repeat;
+}
+
+.hero-hologram {
+  background: conic-gradient(
+    var(--color-teal),
+    var(--color-cream) 14%,
+    var(--color-lavender) 30%,
+    var(--color-coral) 46%,
+    var(--color-cream) 58%,
+    var(--color-teal) 74%,
+    var(--color-lavender) 88%,
+    var(--color-teal)
+  );
+}
+
+.hero-fingerprint {
+  mask: url("/images/hero/fingerprint.webp") center / contain no-repeat;
+}
+
+.hero-nav-link {
+  transition: color 0.25s ease;
+}
+
+.hero-nav-link:hover {
+  color: var(--color-coral-ink);
+}
+
+/* `clip` rather than `hidden`, so focusing a tile can't scroll the strip sideways and
+   hover growth isn't cut off above and below. */
+.hero-marquee {
+  overflow-x: clip;
+}
+
+.hero-tile {
+  transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-tile-art {
+  filter: grayscale(1);
+  transition: filter 0.5s ease;
+}
+
+.hero-tile-label {
+  translate: 0 101%;
+  transition: translate 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-tile:hover,
+.hero-tile:focus-visible {
+  scale: 1.04;
+}
+
+.hero-tile:hover .hero-tile-art,
+.hero-tile:focus-visible .hero-tile-art {
+  filter: grayscale(0);
+}
+
+.hero-tile:hover .hero-tile-label,
+.hero-tile:focus-visible .hero-tile-label {
+  translate: 0 0;
+}
+
+/* No hover to reveal anything with on touch screens, so show the work in colour. */
+@media (hover: none) {
+  .hero-tile-art {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-marquee {
+    overflow-x: auto;
+  }
+
+  .hero-tile,
+  .hero-tile-art,
+  .hero-tile-label {
+    transition: none;
+  }
+
+  .hero-tile:hover,
+  .hero-tile:focus-visible {
+    scale: none;
   }
 }

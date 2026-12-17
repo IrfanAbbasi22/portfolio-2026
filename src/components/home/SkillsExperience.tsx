@@ -1,5 +1,5 @@
 import SkillCategoryCard from "./SkillCategoryCard";
-import { skillCategories } from "@/data/skills";
+import { skillGroups } from "@/data/skills";
 
 export default function SkillsExperience() {
   return (
@@ -22,27 +22,27 @@ export default function SkillsExperience() {
           <h2 className="font-who-headline-lg text-who-headline-lg-mobile md:text-who-headline-lg text-navy uppercase tracking-tight">
             SKILLS
           </h2>
-          <p className="font-who-body-sm text-who-body-sm text-navy/60 mt-who-space-sm">
+          <p className="font-who-body-sm text-who-body-sm text-navy/80 mt-who-space-sm">
             Tools and systems I reach for when building resilient,
             production-grade interfaces.
           </p>
         </div>
         <div className="lg:col-span-8 xl:col-span-9">
           <p className="font-syne text-xl sm:text-2xl md:text-3xl text-navy leading-snug max-w-3xl mb-12">
-            ENGINEERED WITH RIGOROUS ARCHITECTURAL STANDARDS. COMBINING
-            COMPONENT-LEVEL CRAFTSMANSHIP WITH PRODUCTION-SCALE RESILIENCE.
+            REACT, NEXT.JS AND TYPESCRIPT AT THE CORE, WITH NODE.JS APIS AND
+            AI INTEGRATIONS AROUND THEM.
           </p>
 
           {/* Skills Categorized Bento Grid */}
           <div>
             <div className="flex items-center gap-3 mb-6 pb-2 border-b border-navy/10">
-              <span className="font-mono text-xs uppercase tracking-widest font-bold text-navy/70">
-                [ TECH STACK &amp; CORE COMPETENCIES ]
+              <span className="font-mono text-xs uppercase tracking-widest font-bold text-navy/80">
+                [ TECH STACK · GROUPED AS ON MY CV ]
               </span>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {skillCategories.map((category) => (
-                <SkillCategoryCard key={category.title} category={category} />
+              {skillGroups.map((group) => (
+                <SkillCategoryCard key={group.id} group={group} />
               ))}
             </div>
           </div>

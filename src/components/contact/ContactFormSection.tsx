@@ -1,11 +1,72 @@
 ﻿"use client";
 
-import { useContactForm } from "@/hooks/useContactForm";
+import type { ChangeEvent, InputHTMLAttributes } from "react";
+import { useContactForm, type ContactFormValues } from "@/hooks/useContactForm";
 import MagneticButton from "@/components/ui/MagneticButton";
-import MagneticLink from "@/components/ui/MagneticLink";
+import { site } from "@/lib/site";
+
+const FIELD_CLASS =
+  "w-full rounded-2xl bg-white/95 border-0 text-navy placeholder:text-navy/75 text-sm focus:ring-2 focus:ring-navy focus:bg-white transition-all shadow-none";
+
+/** One labelled field. The label is visually hidden (the placeholder shows the same
+ *  word) but is the field's accessible name; an error is tied to it by aria-describedby. */
+function Field({
+  name,
+  label,
+  error,
+  multiline,
+  value,
+  onChange,
+  required,
+  ...inputProps
+}: {
+  name: keyof ContactFormValues;
+  label: string;
+  error?: string;
+  multiline?: boolean;
+  value: string;
+  onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
+  required?: boolean;
+} & Pick<InputHTMLAttributes<HTMLInputElement>, "type" | "autoComplete">) {
+  const id = `contact-${name}`;
+  const errorId = `${id}-error`;
+  const shared = {
+    id,
+    name,
+    value,
+    onChange,
+    required,
+    placeholder: label,
+    "aria-invalid": Boolean(error) || undefined,
+    "aria-describedby": error ? errorId : undefined,
+  };
+
+  return (
+    <div>
+      <label htmlFor={id} className="sr-only">
+        {label}
+      </label>
+      {multiline ? (
+        <textarea {...shared} rows={5} className={`${FIELD_CLASS} p-6 resize-none`} />
+      ) : (
+        <input {...shared} {...inputProps} className={`${FIELD_CLASS} h-14 px-6`} />
+      )}
+      {error && (
+        <p id={errorId} className="mt-1 pl-2 text-xs font-semibold text-ink">
+          {error}
+        </p>
+      )}
+    </div>
+  );
+}
 
 export function ContactFormSection() {
   const { values, errors, status, setField, handleSubmit } = useContactForm();
+  const bind = (name: keyof ContactFormValues) => ({
+    value: values[name],
+    onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+      setField(name, event.target.value),
+  });
 
   return (
     <section className="max-w-4xl mx-auto px-6 lg:px-8 mb-16">
@@ -15,108 +76,16 @@ export function ContactFormSection() {
           Let&apos;s Talk About It
         </h2>
         <form className="space-y-4" onSubmit={handleSubmit} noValidate>
-          {/* 2-Column Name Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="contact-name" className="sr-only">
-                Name
-              </label>
-              <input
-                id="contact-name"
-                className="w-full h-14 px-6 rounded-2xl bg-white/95 border-0 text-navy placeholder:text-navy/45 text-sm focus:ring-2 focus:ring-navy focus:bg-white transition-all shadow-none"
-                placeholder="Name"
-                required
-                type="text"
-                name="name"
-                autoComplete="given-name"
-                value={values.name}
-                onChange={(event) => setField("name", event.target.value)}
-                aria-invalid={Boolean(errors.name)}
-              />
-              {errors.name && (
-                <p className="mt-1 pl-2 text-xs font-semibold text-coral">{errors.name}</p>
-              )}
-            </div>
-            <div>
-              <label htmlFor="contact-surname" className="sr-only">
-                Surname
-              </label>
-              <input
-                id="contact-surname"
-                className="w-full h-14 px-6 rounded-2xl bg-white/95 border-0 text-navy placeholder:text-navy/45 text-sm focus:ring-2 focus:ring-navy focus:bg-white transition-all shadow-none"
-                placeholder="Surname"
-                required
-                type="text"
-                name="surname"
-                autoComplete="family-name"
-                value={values.surname}
-                onChange={(event) => setField("surname", event.target.value)}
-                aria-invalid={Boolean(errors.surname)}
-              />
-              {errors.surname && (
-                <p className="mt-1 pl-2 text-xs font-semibold text-coral">{errors.surname}</p>
-              )}
-            </div>
+            <Field name="name" label="Name" error={errors.name} required type="text" autoComplete="given-name" {...bind("name")} />
+            <Field name="surname" label="Surname" error={errors.surname} required type="text" autoComplete="family-name" {...bind("surname")} />
           </div>
-          {/* 2-Column Contact Info Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="contact-email" className="sr-only">
-                E-mail
-              </label>
-              <input
-                id="contact-email"
-                className="w-full h-14 px-6 rounded-2xl bg-white/95 border-0 text-navy placeholder:text-navy/45 text-sm focus:ring-2 focus:ring-navy focus:bg-white transition-all shadow-none"
-                placeholder="E-mail"
-                required
-                type="email"
-                name="email"
-                autoComplete="email"
-                value={values.email}
-                onChange={(event) => setField("email", event.target.value)}
-                aria-invalid={Boolean(errors.email)}
-              />
-              {errors.email && (
-                <p className="mt-1 pl-2 text-xs font-semibold text-coral">{errors.email}</p>
-              )}
-            </div>
-            <div>
-              <label htmlFor="contact-phone" className="sr-only">
-                Mobile phone
-              </label>
-              <input
-                id="contact-phone"
-                className="w-full h-14 px-6 rounded-2xl bg-white/95 border-0 text-navy placeholder:text-navy/45 text-sm focus:ring-2 focus:ring-navy focus:bg-white transition-all shadow-none"
-                placeholder="Mobile phone"
-                type="tel"
-                name="phone"
-                autoComplete="tel"
-                value={values.phone}
-                onChange={(event) => setField("phone", event.target.value)}
-              />
-            </div>
+            <Field name="email" label="E-mail" error={errors.email} required type="email" autoComplete="email" {...bind("email")} />
+            <Field name="phone" label="Mobile phone (optional)" type="tel" autoComplete="tel" {...bind("phone")} />
           </div>
-          {/* Message Textarea */}
-          <div>
-            <label htmlFor="contact-message" className="sr-only">
-              Message
-            </label>
-            <textarea
-              id="contact-message"
-              className="w-full p-6 rounded-2xl bg-white/95 border-0 text-navy placeholder:text-navy/45 text-sm focus:ring-2 focus:ring-navy focus:bg-white transition-all resize-none shadow-none"
-              placeholder="Message"
-              required
-              rows={5}
-              name="message"
-              value={values.message}
-              onChange={(event) => setField("message", event.target.value)}
-              aria-invalid={Boolean(errors.message)}
-            />
-            {errors.message && (
-              <p className="mt-1 pl-2 text-xs font-semibold text-coral">{errors.message}</p>
-            )}
-          </div>
-          {/* Footer of form: Privacy acceptance checkbox + minimal dark pill submit button */}
+          <Field name="message" label="Message" error={errors.message} required multiline {...bind("message")} />
+
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-6">
             <MagneticButton
               tone="dark"
@@ -124,26 +93,32 @@ export function ContactFormSection() {
               strengthText={15}
               sizeClassName="w-full sm:w-auto px-10 py-3.5 rounded-2xl shadow-sm"
               textClassName="text-xs font-bold uppercase tracking-[0.16em]"
-              textColorClassName="text-cream"
-              className="disabled:opacity-60"
+              textColorClassName="text-cream group-hover/btn:text-ink group-focus-visible/btn:text-ink"
               fillClassName="bg-coral"
               type="submit"
-              disabled={status === "submitting"}
             >
-              {status === "submitting" ? "Sending..." : "Send Message"}
+              Send Message
             </MagneticButton>
           </div>
-          {status === "success" && (
-            <div className="text-center pt-2 text-navy font-semibold text-xs tracking-wider uppercase">
-              ✓ Message transmitted. Will respond shortly.
-            </div>
-          )}
+          {/* Announced to screen readers when it changes. */}
+          <p role="status" className="text-center pt-2 text-navy font-semibold text-xs tracking-wider">
+            {status === "opened" && (
+              <>
+                Your e-mail app should now open with the message ready to send. If it
+                didn&apos;t, write to{" "}
+                <a href={`mailto:${site.email}`} className="underline underline-offset-4">
+                  {site.email}
+                </a>
+                .
+              </>
+            )}
+          </p>
         </form>
       </div>
       {/* Clean Location & Availability Footnote */}
       <div className="mt-8 text-center">
-        <p className="text-xs sm:text-xs uppercase tracking-[0.2em] font-semibold text-navy/60">
-          New Delhi, India • Open to Full-Time Full Stack Roles • Delhi NCR
+        <p className="text-xs sm:text-xs uppercase tracking-[0.2em] font-semibold text-navy/80">
+          New Delhi, India • UTC +05:30
         </p>
       </div>
     </section>

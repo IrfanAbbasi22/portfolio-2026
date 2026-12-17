@@ -3,6 +3,8 @@
 import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
 import Link from "next/link";
 import { useMagnetic } from "@/hooks/useMagnetic";
+import { isPageRoute } from "@/lib/site";
+import { cn } from "@/lib/utils";
 
 type Variant = "pill" | "round";
 /** `light` = teal fill sweeps in over a light/outlined resting state (navy text/ring),
@@ -70,11 +72,14 @@ const toneFill: Record<Tone, string> = {
 // Rest color -> hover color, as static Tailwind classes rather than GSAP-tweened
 // inline styles — the color is correct from first paint with no JS involved at all,
 // the same reason HamburgerMenu's own fill/label never flash wrong or blank.
+//
+// Ink (not cream or navy) over teal and coral: cream on coral is 2.7:1 and navy on teal
+// 3.6:1, both below WCAG AA for this small label; ink is 6.0:1 and 6.8:1.
 const toneTextClass: Record<Tone, string> = {
-  light: "text-navy group-hover/btn:text-cream group-focus-visible/btn:text-cream",
-  dark: "text-cream group-hover/btn:text-navy group-focus-visible/btn:text-navy",
-  accent: "text-navy group-hover/btn:text-cream group-focus-visible/btn:text-cream",
-  coral: "text-cream group-hover/btn:text-navy group-focus-visible/btn:text-navy",
+  light: "text-navy group-hover/btn:text-ink group-focus-visible/btn:text-ink",
+  dark: "text-cream group-hover/btn:text-ink group-focus-visible/btn:text-ink",
+  accent: "text-ink group-hover/btn:text-cream group-focus-visible/btn:text-cream",
+  coral: "text-ink group-hover/btn:text-ink group-focus-visible/btn:text-ink",
 };
 
 export default function MagneticButton({
@@ -99,8 +104,14 @@ export default function MagneticButton({
   // `group/btn` (named) rather than the bare `group` callers sometimes put on their own
   // inner content (e.g. CTABanner's arrow-nudge icon) — keeps this button's own
   // fill/text hover state from being shadowed by, or shadowing, a caller's nested group.
-  const capsuleClass = `group/btn relative inline-flex items-center justify-center overflow-hidden
-    will-change-transform transform-gpu ${sizeClassName ?? variantSize[variant]} ${toneRing[tone]} ${className}`;
+  // cn (tailwind-merge) so a caller's size/ring classes replace the defaults instead of
+  // racing them in the stylesheet.
+  const capsuleClass = cn(
+    "group/btn relative inline-flex items-center justify-center overflow-hidden will-change-transform transform-gpu",
+    toneRing[tone],
+    sizeClassName ?? variantSize[variant],
+    className,
+  );
 
   const inner = (
     <>
@@ -126,8 +137,8 @@ export default function MagneticButton({
   );
 
   if (href) {
-    const isInternal = href.startsWith("/");
     const anchorProps = rest as AnchorHTMLAttributes<HTMLAnchorElement>;
+    const isInternal = isPageRoute(href, anchorProps.download);
     if (isInternal) {
       return (
         <Link

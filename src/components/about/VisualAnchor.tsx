@@ -1,28 +1,44 @@
+import Icon from "@/components/ui/Icon";
+
+// Every figure here comes from the CV — keep the two in step.
+const FACTS = [
+  { value: "5+ yrs", label: "Production React" },
+  { value: "4 yrs", label: "Next.js" },
+  { value: "100+", label: "Genuine leads a week · delhi-ivf.com" },
+  { value: "300+", label: "Leads, ~70% to a callback · fundassist.ai" },
+];
+
 export default function VisualAnchor() {
   return (
     <section className="w-full px-who-margin md:px-who-margin-desktop py-who-space-md">
-      <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-who-gutter-desktop items-center">
-        <div className="md:col-span-8 overflow-hidden rounded-xl bg-navy/5 relative group aspect-[21/9]">
-          <img
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-            alt="Sophisticated creative studio portrait of Mohd Irfan inspecting clean design tokens on a curved ultra-wide monitor, warm directional editorial studio lighting, organic linen and architectural concrete studio background with muted teal and deep navy accents, high craft 35mm film aesthetic"
-            src="https://lh3.googleusercontent.com/aida-public/AB6AXuDYWI3EdOFs4K0f5mItCjI_Jn1tT-pLqyLzC_yxU6-arFeVGoaPSQYmV0oLzQj8QBYPPKct85yi0-guRA99hi9Vns9dH4vaS_9_jSr9MypVfD8QmFzgbCz3yyW8pOyO3PcHyldRVFZb4s5KH63ZQz9y_A-D6QwuZ6vA5QFlX_uG1lJtAoeIZWetsOD3KeW9AGDJ0fa8QJ45jBdUMjWcxSvIp2VJkPkZSxd_2gUuPA-SEWEu3DfsvderKg"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-navy/80 via-transparent to-transparent flex items-end p-who-space-lg">
-            <div className="flex flex-col">
-              <span className="font-who-label-pill text-who-label-pill uppercase text-teal tracking-widest">
-                MY SETUP
-              </span>
-              <span className="font-who-headline-sm text-who-headline-sm text-cream">
-                Careful frontend development &amp; AI integration
-              </span>
-            </div>
+      <div className="w-full grid grid-cols-1 md:grid-cols-12 gap-who-gutter-desktop items-stretch">
+        <div className="md:col-span-8 rounded-xl bg-white p-who-space-lg shadow-sm flex flex-col justify-between gap-who-space-lg">
+          <div className="flex flex-col">
+            <span className="font-who-label-pill text-who-label-pill uppercase text-teal-ink tracking-widest">
+              AT A GLANCE
+            </span>
+            <span className="font-who-headline-sm text-who-headline-sm text-navy">
+              Careful frontend development &amp; AI integration
+            </span>
           </div>
+          <dl className="grid grid-cols-2 lg:grid-cols-4 gap-who-space-md">
+            {FACTS.map((fact) => (
+              <div key={fact.label} className="border-t border-navy/15 pt-who-space-sm">
+                <dt className="sr-only">{fact.label}</dt>
+                <dd className="font-who-headline-md text-who-headline-md text-navy">
+                  {fact.value}
+                </dd>
+                <dd className="font-who-body-sm text-who-body-sm text-navy/80">
+                  {fact.label}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <div className="md:col-span-4 bg-navy text-cream rounded-xl p-who-space-lg flex flex-col justify-between h-full min-h-[220px]">
           <div className="flex flex-col gap-who-space-xs">
-            <div className="inline-flex items-center gap-who-space-xs text-coral">
-              <span className="material-symbols-outlined text-[18px]">verified</span>
+            <div className="inline-flex items-center gap-who-space-xs text-coral-light">
+              <Icon name="verified" className="h-[18px] w-[18px]" />
               <span className="font-who-label-eyebrow text-who-label-eyebrow uppercase tracking-widest">
                 How I Work
               </span>
@@ -34,10 +50,10 @@ export default function VisualAnchor() {
           </div>
           <div className="flex items-center gap-who-space-sm pt-who-space-md">
             <div className="w-8 h-8 rounded-full bg-teal/20 flex items-center justify-center text-teal">
-              <span className="material-symbols-outlined text-[16px]">terminal</span>
+              <Icon name="terminal" className="h-4 w-4" />
             </div>
             <span className="font-who-label-interactive text-who-label-interactive text-cream/70 uppercase tracking-wider">
-              New Delhi &bull; Worldwide Delivery
+              New Delhi, India
             </span>
           </div>
         </div>

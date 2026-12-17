@@ -12,19 +12,21 @@ export const bebasNeue = Bebas_Neue({
   weight: "400",
   variable: "--font-bebas-neue",
   display: "swap",
+  // Section headings further down the page: not worth a high-priority request that
+  // competes with the hero on first load.
+  preload: false,
 });
 
+// Both are variable fonts: leaving `weight` out loads one file that covers every weight,
+// instead of one file per weight. No italic: nothing on the site sets Jakarta in italic.
 export const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700", "800"],
-  style: ["normal", "italic"],
   variable: "--font-plus-jakarta-sans",
   display: "swap",
 });
 
 export const syne = Syne({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
   variable: "--font-syne",
   display: "swap",
 });

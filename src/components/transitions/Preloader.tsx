@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import gsap from "gsap";
+import { curtainLifting } from "@/lib/curtain";
 import CurvedArc from "./CurvedArc";
 
 // Greetings cycled through on first load, adapted from
@@ -61,6 +62,7 @@ export default function Preloader() {
     const frame = requestAnimationFrame(() => {
       if (hasPreloaderShown()) {
         root.style.display = "none";
+        curtainLifting();
         return;
       }
       markPreloaderShown();
@@ -72,6 +74,7 @@ export default function Preloader() {
         document.documentElement.style.cursor = "auto";
         document.body.style.overflow = "";
         root.style.display = "none";
+        curtainLifting();
         gsap.set(document.querySelectorAll<HTMLElement>("main .once-in"), {
           clearProps: "transform",
         });
@@ -151,7 +154,8 @@ function playPreloader(
     },
   });
 
-  tl.set(root, { top: "0%" });
+  // Moved with transform, not top: animating top is a layout shift (CLS) on every frame.
+  tl.set(root, { yPercent: 0 });
   tl.set(arc, { height: arcHeight });
   tl.set(words, { opacity: 0, y: -20 });
   tl.set(wordEls, { opacity: 0, display: "none" });
@@ -178,7 +182,11 @@ function playPreloader(
   });
 
   // curtain lifts off the top...
-  tl.to(root, { duration: 0.8, top: "-100%", ease: "power4.inOut", delay: 0.15 }, "+=.12");
+  tl.to(
+    root,
+    { duration: 0.8, yPercent: -100, ease: "power4.inOut", delay: 0.15, onStart: curtainLifting },
+    "+=.12",
+  );
   // ...while the curved arc collapses back to 0, in sync
   tl.to(arc, { duration: 1, height: "0vh", ease: "power4.inOut" }, "-=.8");
   // words fade out fast, underneath the lifting curtain

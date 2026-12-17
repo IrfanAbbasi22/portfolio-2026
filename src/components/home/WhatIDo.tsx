@@ -28,7 +28,7 @@ export default function WhatIDo() {
           <h2 className="font-who-headline-lg text-who-headline-lg-mobile md:text-who-headline-lg text-navy uppercase tracking-tight">
             WHAT I DO
           </h2>
-          <p className="font-who-body-sm text-who-body-sm text-navy/60 mt-who-space-sm">
+          <p className="font-who-body-sm text-who-body-sm text-navy/80 mt-who-space-sm">
             Three ways I can help teams bring design, engineering, and AI
             together.
           </p>
